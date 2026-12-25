@@ -15,6 +15,9 @@ face=lambda n,w,p:f"@font-face{{font-family:'{n}';font-weight:{w};font-display:s
 i192,i512=b64(I+'icon192.png'),b64(I+'icon512.png')
 r('<meta name="viewport" content="width=device-width,initial-scale=1">',f'''<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Carry a flame through five haunted chapters. A Gothic first-person adventure in one file.">
+<link rel="canonical" href="https://build.sage.education/play/lamplighter/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Build it yourself"><meta property="og:title" content="The Lamplighter"><meta property="og:description" content="Carry a flame through five haunted buildings. A free Gothic first-person adventure that plays in your browser."><meta property="og:url" content="https://build.sage.education/play/lamplighter/">
+<meta property="og:image" content="https://build.sage.education/assets/share/lamplighter-game.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A pixel-art castle hall with a red carpet, a skeleton guard, a lantern and a crossbow, beside the title The Lamplighter."><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#3a0f2c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Lamplighter">
 <link rel="icon" type="image/png" id="icon" href="data:image/png;base64,{i192}"><link rel="apple-touch-icon" href="data:image/png;base64,{i192}">
 <!-- Fonts: Pirata One, copyright 2012 Rodrigo Fuenzalida and Nicolas Massi; Atkinson Hyperlegible, copyright 2020 Braille Institute of America. Both under the SIL Open Font License 1.1, https://openfontlicense.org -->

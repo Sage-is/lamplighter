@@ -55,6 +55,8 @@ pip install playwright && playwright install chromium
 | `npm run bake` | Rebuilds the default tile library. Run it after changing how walls or light look |
 | `npm run speed` | Times the renderer for each building |
 
+`python3 tools/share/build.py` redraws the two social share cards in `docs/`. It needs Playwright.
+
 `python3 tools/figures/build.py` rebuilds the character art from its 3D source. It needs gcc, numpy and Pillow.
 
 Start with [agent.md](agent.md) before changing code. It explains how the pieces fit and which mistakes are easy to make.
