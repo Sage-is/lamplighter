@@ -1,0 +1,8 @@
+/* 3,000 castles: every key, puzzle, item and boss must be reachable in order, with no way round a locked door. */
+const L=require('../src/levels.js');let all=0,wrong=0;
+for(const [st,sizes,c,w] of [['castle',[21,29,33,45],0,0],['catacomb',[21,25,29,33,41],0,0],['library',[21,25,29,37],0,1],['cathedral',[25,29,33,41],0,0],['castle',[29,33,45],1,0]])for(const size of sizes){let bad=0,ms=0,mx=0,tr=0,cells=0,dead=0;const N=150;for(let i=0;i<N;i++){const t=performance.now();let l;try{l=L.generate('q'+i,{size,style:st,colours:!!c,words:!!w,set:4,cups:8,foes:20,mix:[[1,20],[2,20]]})}catch(e){bad++;continue}const d=performance.now()-t;ms+=d;mx=Math.max(mx,d);tr+=l.tries;cells+=l.cells;
+const n=l.w,fl=sh=>{const S=new Set([(l.start.z|0)*n+(l.start.x|0)]);for(const q of S)for(const e of [1,-1,n,-n])if(l.open[q+e]&&!sh.includes(q+e))S.add(q+e);return S},id=p=>(p.z|0)*n+(p.x|0),D=l.doors.map(d=>d[1]*n+d[0]),r0=fl(D),r1=fl([D[1]]),r2=fl([]),s=l.spots;
+if(!r0.has(id(s.silver))||!r0.has(id(s.guide))||!s.set.every(p=>r1.has(id(p)))||!s.main.every(p=>r2.has(id(p)))||!r1.has(id(s.side))||!r1.has(id(s.sideItem))||!r2.has(id(s.boss))||!l.open[id(s.boss)]||r0.has(D[0])||(w&&s.main.some(p=>l.faces[p.wall]!==6)))bad++;all++;
+for(let z=0;z<n;z++)for(let x=0;x<n;x++){if(l.open[z*n+x]||l.garden[z*n+x])continue;let q=0;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)if(x+a>=0&&x+a<n&&l.open[(z+b)*n+x+a])q=1;if(!q)dead+=1/n/n}}
+wrong+=bad;console.log((st+(c?' 7 colours':'')).padEnd(18),size,'bad',bad,'ms',(ms/N).toFixed(1),'max',mx|0,'tries',(tr/N).toFixed(1),'cells',cells/N|0,'dead rock',(dead/N*100).toFixed(1)+'%')}
+console.log(all,'plans,',wrong,'bad');process.exit(wrong?1:0);

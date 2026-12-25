@@ -1,0 +1,3 @@
+/* Every reply in story.js must lead somewhere, and every quest item must exist. */
+const {ITEMS,CHAPTERS,BARGAIN}=require('../src/story.js');let bad=0;const chk=(t,n)=>{for(const [k,v] of Object.entries(t)){if(k==='open')continue;if(!v.say||!v.opts.length){bad++;console.log(n,k)}for(const o of v.opts)if(o[1]!==null&&!t[o[1]]){bad++;console.log('missing',n,k,o[1])}}const src=t.open.toString();for(const m of src.matchAll(/[?:] '(\w+)'/g))if(!t[m[1]]){bad++;console.log('open',n,m[1])}};
+for(const c of CHAPTERS){chk(c.guide.talk,c.name);if(c.puzzle.talk)chk(c.puzzle.talk,c.name+'P');if(!c.main.words)for(const i of [...c.main.items,c.side.item])if(!ITEMS[i]){bad++;console.log(i)}}chk(BARGAIN,'b');console.log('dialog links:',bad,'bad');process.exit(bad?1:0);

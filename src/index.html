@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Gothic castle tile shooter</title>
+<meta name="claude:search" content="The Lamplighter: a story-driven first-person shooter and light RPG in seeded Gothic castles. Carry a flame through five chapters after the King James Bible, Walpole, Lewis, Maturin and Poe. Talk to the dead, solve puzzles, find quest items, level up and fight bosses. Pixel art from shared dithered tiles, touch and keyboard, endless mode after the ending.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pirata+One&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#3a0f2c;--ink:#ffe9c4;--band:#6e1232;--hot:#ffcb6b;--on:#2a0a1e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Pirata One",Georgia,serif;font-weight:400;line-height:1.05;margin:0}h1{font-size:40px}h2{font-size:34px}
+p{margin:8px 0;max-width:66ch}.w{max-width:1100px;margin:auto;padding:16px}
+canvas{display:block;width:100%;image-rendering:pixelated}
+button{font:700 16px "Atkinson Hyperlegible",sans-serif;min-height:44px;border:0;border-radius:8px;background:var(--ink);color:var(--on);padding:0 14px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button[aria-pressed=true]{background:var(--hot)}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+dialog{border:0;border-radius:12px;padding:18px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:#1b0c22;color:var(--ink);overflow:auto}dialog::backdrop{background:#0d0b1ab8}#who:focus-visible{outline:0}
+#face{width:128px;height:auto;margin:0 0 -4px}#small{color:var(--hot);margin:2px 0 6px}#opts{display:grid;gap:8px;margin-top:14px}#opts button{text-align:start;padding:10px 14px;line-height:1.3}
+blockquote{margin:14px 0 0;font:23px/1.25 "Pirata One",Georgia,serif;color:var(--hot)}cite{display:block;font:15px/1.4 "Atkinson Hyperlegible",sans-serif;color:var(--ink)}h3{margin:14px 0 0;font-size:17px;color:var(--hot)}
+.candles{display:flex;flex-wrap:wrap;gap:6px}.candles i{width:10px;height:30px;background:linear-gradient(#ffcb6b 9px,#0000 9px 11px,#f4fff4 11px)}
+</style>
+<dialog id="dlg" aria-labelledby="who" aria-describedby="words"><canvas id="face" width="128" height="100" hidden></canvas><h2 id="who" tabindex="-1"></h2><p id="small"></p><div id="words"></div><div id="opts"></div></dialog>
+<style>
+.play{display:grid;gap:12px}.tv{background:#0d0b1a;padding:8px;border-radius:10px;position:relative}
+#screen{aspect-ratio:256/240;touch-action:none;cursor:crosshair}
+#msg{position:absolute;inset:32% 8px auto;padding:12px;text-align:center;background:#0d0b1ae6;font:28px/1.2 "Pirata One",Georgia,serif;pointer-events:none}#msg:empty,#say:empty{display:none}
+#say{font-size:16px;position:absolute;inset:14px 16px auto;text-align:center;font-weight:700;background:#0d0b1acc;padding:6px 10px;pointer-events:none}
+.pad{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#stick{width:128px;height:128px;border-radius:50%;background:var(--band);position:relative;touch-action:none;flex:none}
+#knob{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:var(--ink)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:190px}.btns button{touch-action:none}#fire,#use{min-height:64px}#fire{background:var(--hot)}#chap{font-size:19px;color:var(--hot);margin:2px 0 0}
+#quests{list-style:none;margin:0;padding:0}#quests li{padding:3px 0 3px 22px;text-indent:-18px}#quests .done{opacity:.65;text-decoration:line-through}.pick{display:flex;align-items:center;gap:8px;font-weight:700}.pick select{width:auto;max-width:190px}#bag{margin:8px 0}#bag button{display:flex;align-items:center;gap:8px;background:var(--band);color:var(--ink)}#bag canvas{width:auto;height:22px}[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+@media(min-width:800px){.play{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:center;gap:20px 28px}.play>*{grid-column:2}.play>.tv{grid-column:1;grid-row:1/span 3}}
+.play header{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px}#fs{grid-area:1/2/3/3}#lamp{grid-column:span 2}@media(hover:hover){#opts button:focus{background:var(--hot);outline:3px solid var(--hot);outline-offset:2px}}.bar{display:none;gap:8px}#now{list-style:none;padding:0;margin:0}
+.full{overflow:hidden}.full .play{position:fixed;inset:0;z-index:5;max-width:none;margin:0;background:#0d0b1a;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:8px;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.full .play>header,.full .play>div:last-child{display:none}.full .tv{padding:0;border-radius:0;width:min(100%,calc((100dvh - 250px)*1.0667))}.full .bar{display:flex}.full .pad{width:min(100%,520px);padding:0 16px}
+@media(orientation:landscape){.full .play{justify-content:center}.full .tv{width:min(calc(100% - 280px),calc(100dvh*1.0667))}.full .bar{position:absolute;left:max(10px,env(safe-area-inset-left));top:10px;flex-direction:column}.full .pad{position:absolute;inset:auto 0 10px;width:100%;padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));align-items:end;pointer-events:none}.full .pad>*{pointer-events:auto}.full .btns{width:clamp(128px,calc((100vw - 106.67dvh)/2 - 20px),190px)}.full .btns button{padding:0 4px}}
+</style>
+<main><div class="w play">
+<header><h1>The Lamplighter</h1><p id="chap">Raising the castle…</p><button id="fs">Full screen</button></header>
+<div class="tv"><canvas id="screen" width="256" height="240" role="img" aria-label="First-person view of a torch-lit Gothic castle, with candles for health and a map below"></canvas><div id="say" role="status"></div><div id="msg" role="status">Opening the gates…</div></div>
+<div class="bar"><button id="exit">Exit</button><button id="map2">Map</button><button id="jour2">Journal</button></div>
+<div class="pad"><div id="stick" aria-hidden="true"><div id="knob"></div></div>
+<div class="btns"><button id="tl" aria-label="Turn left">↺ Turn</button><button id="tr" aria-label="Turn right">Turn ↻</button><button id="fire">Fire</button><button id="use">Use</button><button id="lamp" aria-pressed="false">Lamp: dim</button></div></div>
+<div><ul id="quests"></ul><p id="stats"></p><div class="row" id="bag" hidden></div><div class="row"><button id="mapb" aria-pressed="false">Map</button><button id="jour">Journal</button><button id="grid" aria-pressed="false">Tile grid</button><button id="snd" aria-pressed="false">Sound</button><button id="mus" aria-pressed="false">Music</button><label class="pick">Dithering<select id="dith"></select></label><button id="speed">Speed: auto</button><button id="bolt" aria-pressed="true">Lightning: on</button></div>
+<p>Touch: pad to walk, drag the picture to look, Fire to shoot, Use to talk, read or ring. Keyboard: WASD, left and right arrows to turn, Space to shoot, F to use, M for the map. In menus, up and down choose and Enter picks. L opens and dims the lamp, V is full screen. An open lamp shows the way but is seen from far off, and torchlight refills it. Goblets relight three candles. Don’t turn your back on the statues.</p></div>
+</div>
+<style>
+.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.who canvas{width:auto;height:240px;max-width:100%;margin:auto;object-fit:contain}.who b{display:block;font:26px/1.1 "Pirata One",Georgia,serif;color:var(--hot)}.who p{font-size:16px}
+@media(min-width:800px){.who{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<style>
+.seed .w{padding-block:24px 32px;display:grid;gap:14px}.seed form{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;max-width:640px}.seed label{display:grid;gap:4px;font-weight:700}input[type=text],select{font:16px "Atkinson Hyperlegible",sans-serif;min-height:44px;width:100%;border:2px solid var(--ink);border-radius:8px;background:#1b0c22;color:var(--ink);padding:0 12px}
+</style>
+<section class="seed"><div class="w"><h2>Raise another castle</h2><p>Every castle grows from its seed. The same seed and size give the same halls, doors and puzzles, so you can share one. The plan is pieced together by Wave Function Collapse: small pieces of building, each allowed only beside a wall that matches. Castles, cathedrals and libraries fill their whole plot; catacombs are tunnels cut through rock. This one is <b id="seedv"></b>.</p>
+<form id="seedf"><label>Seed<input type="text" id="seed" maxlength="24" autocomplete="off" spellcheck="false"></label><label>Size<select id="big"><option value="0.85">Small</option><option value="1" selected>Medium</option><option value="1.35">Vast</option></select></label><button>Raise it</button><button type="button" id="copy">Copy seed</button></form></div></section>
+<section><div class="w" style="padding-block:24px 32px"><h2 style="margin-bottom:16px">Who walks these halls</h2><div class="who">
+<div><canvas data-f="0" width="128" height="192" role="img" aria-label="Skeleton with a sword"></canvas><b>Death’s dancer</b><p>After the Dance of Death woodcuts of the 1500s, and Ezekiel’s valley of dry bones.</p></div>
+<div><canvas data-f="26" width="128" height="192" role="img" aria-label="Veiled nun with a lamp and dagger"></canvas><b>The Bleeding Nun</b><p>From <i>The Monk</i> by Matthew Lewis, 1796. Her name is Beatrice.</p></div>
+<div><canvas data-f="54" width="128" height="192" role="img" aria-label="Winged stone gargoyle"></canvas><b>The gargoyle</b><p>After the carvings of Gothic cathedrals. Moves only when you look away.</p></div>
+<div><canvas data-f="65" width="128" height="192" role="img" aria-label="Plumed knight with sword and shield"></canvas><b>The plumed knight</b><p>From <i>The Castle of Otranto</i> by Horace Walpole, 1764.</p></div>
+<div><canvas data-f="91" width="128" height="192" role="img" aria-label="Bearded friar with a lantern staff"></canvas><b>Brother Jerome</b><p>The friar of <i>Otranto</i>, who knows more than he has said.</p></div>
+<div><canvas data-f="92" width="128" height="192" role="img" aria-label="Tall man in a wide hat with bright eyes"></canvas><b>The Wanderer</b><p>After <i>Melmoth the Wanderer</i> by Charles Maturin, 1820. He has an offer for you.</p></div>
+<div><canvas data-f="93" width="128" height="192" role="img" aria-label="Two golden wheels covered in eyes"></canvas><b>The wheel of eyes</b><p>From Ezekiel 1:18. It asks three questions.</p></div>
+<div><canvas data-f="55" width="128" height="192" role="img" aria-label="Skull-faced figure in a red mantle"></canvas><b>The Red Death</b><p>From Edgar Allan Poe’s story, 1842.</p></div>
+</div><p>The story quotes the King James Bible and Gothic books in the public domain. The rest of the writing is new, and so are the figures: 3D sculpts pre-rendered in 98 poses.</p></div></section>
+<style>
+.lib{background:var(--band)}.lib .w{padding-block:28px}.nums{display:flex;flex-wrap:wrap;gap:8px 32px}.nums b{display:block;font:40px/1.1 "Pirata One",Georgia,serif;color:var(--hot)}
+input[type=range]{width:100%;max-width:560px;height:44px;display:block;accent-color:var(--hot)}
+</style>
+<section class="lib"><div class="w"><h2>Every wall is made of shared tiles</h2>
+<div class="row" role="group" aria-label="Tile size" style="margin:12px 0"><button id="s4" aria-pressed="true">4×4 tiles</button><button id="s8" aria-pressed="false">8×8 tiles</button></div>
+<p id="about" style="color:var(--hot)"></p><label for="tol">Merge similar tiles: <b id="tolv">4</b> shade steps</label><input type="range" id="tol" min="2" max="8" step="1" value="4">
+<div class="nums"><div><b id="nlib">–</b>tiles in the library</div><div><b id="nkb">–</b>of tile graphics</div><div><b id="nscr">–</b>different tiles on screen</div></div>
+<p>The castle was drawn from 160 spots, dithered to four shades and cut into tiles, and similar tiles are merged. Each stored tile can also be mirrored, so it does the work of up to four. During play, each cell of the picture is replaced by the closest tile in that library. Slide right for fewer tiles and rougher stone. The 4×4 tiles need less memory and look sharper, but each picture uses four times as many of them; 8×8 is the real NES size.</p>
+<p>Unlike the island demo, you can stand anywhere here, so the view is worked out live before the tiles are chosen. A real NES could not do that step. Hostiles, crossbow and map are drawn on top, with the same dithering.</p><p>Sound effects and music instruments are all generated by <a href="https://github.com/loov/jsfx" style="color:inherit">jsfx</a> by Loov (MIT licence).</p>
+<p><a href="https://build.sage.education/lessons/lamplighter/" style="color:inherit">Learn to build your own game like this</a>. The Lamplighter is free software under the AGPL-3.0: <a href="https://github.com/Sage-is/lamplighter" style="color:inherit">read or change the source</a>.</p></div></section></main>
+<script src="castle-tiles.js"></script>
+<script src="hostiles.js"></script>
+<script src="library4.js"></script>
+<script src="levels.js"></script>
+<script src="story.js"></script>
+<script src="game.js"></script></body></html>

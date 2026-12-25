@@ -1,0 +1,3 @@
+/* Milliseconds to work out one frame at full detail, before drawing. Timings vary a lot between runs; compare several. */
+const C=require('../src/castle-tiles.js'),L=require('../src/levels.js'),{CHAPTERS}=require('../src/story.js');
+for(const [i,d] of CHAPTERS.entries())for(const lamp of [0,1]){const l=L.generate('otranto-1764/'+i,{size:d.size,style:d.style,set:d.set||1,words:d.words,colours:d.colours,cups:8,foes:20,mix:d.mix});l.ambient=d.ambient;l.sight=d.sight;C.load(l);C.setLamp(lamp);C.setDoors([1,1]);let m=0,n=0;for(const p of C.poses(400)){const a=performance.now();C.render(p,1,true);m+=performance.now()-a;n++}console.log(d.name.padEnd(26),l.w+'x'+l.h,lamp?'lamp open':'lamp dim ',(m/n).toFixed(2),'ms')}

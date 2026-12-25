@@ -1,0 +1,17 @@
+{
+  "name": "lamplighter",
+  "version": "1.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "homepage": "https://build.sage.education/lessons/lamplighter/",
+  "repository": "github:Sage-is/lamplighter",
+  "description": "The Lamplighter: a Gothic first-person adventure drawn from shared 4x4 tiles. No dependencies.",
+  "scripts": {
+    "start": "python3 -m http.server 8000 --directory src",
+    "pack": "python3 tools/pack.py",
+    "bake": "node tools/bake.js",
+    "test": "node tests/dialog.js && node tests/plans.js && python3 tests/story.py && python3 tests/lamp.py && python3 tests/controls.py",
+    "test:offline": "python3 tools/pack.py && python3 tests/offline.py",
+    "speed": "node tests/speed.js"
+  }
+}
